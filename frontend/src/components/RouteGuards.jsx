@@ -19,8 +19,20 @@ export function AdminRoute({ children }) {
 
 export function SplashLoader() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', color: 'var(--ink-400)' }}>
-      Loading SecureBank…
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 14,
+        height: '100vh',
+        color: 'var(--text-mid)',
+        background: 'var(--bg-base)',
+      }}
+    >
+      <span className="spinner" style={{ width: 22, height: 22, color: 'var(--blue-400)' }} />
+      <span style={{ fontSize: 13, fontWeight: 500 }}>Loading SecureBank…</span>
     </div>
   );
 }

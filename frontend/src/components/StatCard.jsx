@@ -1,13 +1,22 @@
 import React from 'react';
 
+const ACCENTS = {
+  blue: { bg: 'rgba(21,101,255,0.14)', fg: 'var(--blue-400)' },
+  green: { bg: 'rgba(34,197,94,0.13)', fg: 'var(--green-300)' },
+  amber: { bg: 'rgba(245,165,36,0.13)', fg: 'var(--amber-300)' },
+  red: { bg: 'rgba(239,68,68,0.13)', fg: 'var(--red-300)' },
+  cyan: { bg: 'rgba(0,180,255,0.12)', fg: '#7fdcff' },
+};
+
 export default function StatCard({ label, value, sub, icon: Icon, accent = 'blue' }) {
+  const a = ACCENTS[accent] || ACCENTS.blue;
   return (
-    <div className="card card-pad" style={styles.card}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+    <div className="card card-hover" style={styles.card}>
+      <div style={styles.top}>
         <p style={styles.label}>{label}</p>
         {Icon && (
-          <div style={{ ...styles.iconWrap, background: `var(--${accent}-100)` }}>
-            <Icon width={16} height={16} stroke={`var(--${accent}-500, var(--${accent}-600))`} />
+          <div style={{ ...styles.iconWrap, background: a.bg }}>
+            <Icon width={15} height={15} stroke={a.fg} />
           </div>
         )}
       </div>
@@ -17,13 +26,32 @@ export default function StatCard({ label, value, sub, icon: Icon, accent = 'blue
   );
 }
 
+export function StatCardSkeleton() {
+  return (
+    <div className="card" style={styles.card}>
+      <div className="skeleton skeleton-line" style={{ width: '55%' }} />
+      <div className="skeleton" style={{ height: 24, width: '68%', marginTop: 14 }} />
+      <div className="skeleton skeleton-line" style={{ width: '40%', marginTop: 12 }} />
+    </div>
+  );
+}
+
 const styles = {
   card: {
     minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    padding: '17px 19px 15px',
+  },
+  top: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
   },
   label: {
-    fontSize: 12.5,
-    color: 'var(--ink-600)',
+    fontSize: 12,
+    color: 'var(--text-mid)',
     fontWeight: 600,
   },
   iconWrap: {
@@ -37,14 +65,17 @@ const styles = {
   },
   value: {
     fontFamily: 'var(--font-mono)',
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: 600,
-    color: 'var(--navy-950)',
-    marginTop: 10,
+    color: 'var(--text-hi)',
+    marginTop: 12,
+    letterSpacing: '-0.02em',
+    lineHeight: 1.15,
+    wordBreak: 'break-word',
   },
   sub: {
-    fontSize: 12.5,
-    color: 'var(--ink-400)',
-    marginTop: 6,
+    fontSize: 12,
+    color: 'var(--text-dim)',
+    marginTop: 7,
   },
 };

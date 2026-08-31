@@ -1,86 +1,113 @@
 import React, { useEffect, useState } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout.jsx';
-import { api } from '../services/api.js';
+import { api, friendlyMessage } from '../services/api.js';
 import { formatDate } from '../utils/format.js';
-import { IconAlert } from '../components/Icons.jsx';
+import { IconAlert, IconShield } from '../components/Icons.jsx';
 
 export default function SecurityAlerts() {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    async function load() {
+    let cancelled = false;
+    (async () => {
       try {
         const data = await api.get('/security/alerts');
-        setAlerts(data.alerts);
+        if (!cancelled) setAlerts(data.alerts);
+      } catch (err) {
+        if (!cancelled) setError(friendlyMessage(err));
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
-    }
-    load();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
     <DashboardLayout>
-      <h1 style={{ fontSize: 24, color: 'var(--navy-950)', marginBottom: 4 }}>Security alerts</h1>
-      <p style={{ color: 'var(--ink-600)', fontSize: 14, marginBottom: 22 }}>
-        Notable events on your account — new devices, unusual logins, and unusual transactions.
-      </p>
+      <div className="page-head">
+        <h1 className="page-title">Security alerts</h1>
+        <p className="page-subtitle">
+          Notable events on your account — new devices, unusual logins, and unusual transactions.
+        </p>
+      </div>
 
-      {loading && <p style={{ color: 'var(--ink-400)' }}>Loading alerts…</p>}
+      {error && <div className="card card-pad" style={{ color: 'var(--red-300)', fontSize: 13 }}>{error}</div>}
 
-      {!loading && alerts.length === 0 && (
-        <div className="card card-pad" style={{ textAlign: 'center', color: 'var(--ink-400)' }}>
-          No security alerts. Your account looks secure.
+      {loading && !error && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="card card-pad">
+              <div className="skeleton skeleton-line" style={{ width: '55%', height: 16 }} />
+              <div className="skeleton skeleton-line" style={{ width: '32%', marginTop: 12 }} />
+            </div>
+          ))}
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {alerts.map((a) => (
-          <div key={a.id} className="card card-pad" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-            <div style={{ ...styles.iconWrap, background: severityBg(a.severity) }}>
-              <IconAlert width={18} height={18} stroke={severityColor(a.severity)} />
+      {!loading && !error && alerts.length === 0 && (
+        <div className="card">
+          <div className="empty-state">
+            <div className="empty-icon">
+              <IconShield width={20} height={20} />
             </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-                <p style={{ fontSize: 14.5, fontWeight: 600 }}>{a.message}</p>
-                <span className={`badge ${severityBadge(a.severity)}`}>{a.severity}</span>
-              </div>
-              <p style={{ fontSize: 12.5, color: 'var(--ink-400)', marginTop: 6 }}>
-                {a.eventType} · {formatDate(a.createdAt)} {a.ipAddress ? `· ${a.ipAddress}` : ''}
-              </p>
-            </div>
+            <p className="empty-title">No security alerts</p>
+            <p className="empty-body">Your account looks secure. We'll notify you here if anything changes.</p>
           </div>
-        ))}
-      </div>
+        </div>
+      )}
+
+      {!loading && !error && alerts.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {alerts.map((a) => (
+            <div key={a.id} className="card card-pad card-hover" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+              <div style={{ ...styles.icon, background: severityBg(a.severity) }}>
+                <IconAlert width={17} height={17} stroke={severityColor(a.severity)} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                  <p style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{a.message}</p>
+                  <span className={`badge ${severityBadge(a.severity)}`}>{a.severity}</span>
+                </div>
+                <p style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 6 }}>
+                  {a.eventType} · {formatDate(a.createdAt)} {a.ipAddress ? `· ${a.ipAddress}` : ''}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </DashboardLayout>
   );
 }
 
-function severityColor(severity) {
-  if (severity === 'high') return 'var(--red-600)';
-  if (severity === 'medium') return 'var(--amber-600)';
-  if (severity === 'low') return 'var(--blue-500)';
-  return 'var(--ink-400)';
+function severityColor(s) {
+  if (s === 'high') return 'var(--red-300)';
+  if (s === 'medium') return 'var(--amber-300)';
+  if (s === 'low') return 'var(--blue-400)';
+  return 'var(--text-mid)';
 }
-function severityBg(severity) {
-  if (severity === 'high') return 'var(--red-100)';
-  if (severity === 'medium') return 'var(--amber-100)';
-  if (severity === 'low') return 'var(--blue-100)';
-  return 'var(--paper-100)';
+function severityBg(s) {
+  if (s === 'high') return 'rgba(239,68,68,0.13)';
+  if (s === 'medium') return 'rgba(245,165,36,0.13)';
+  if (s === 'low') return 'rgba(21,101,255,0.14)';
+  return 'rgba(255,255,255,0.05)';
 }
-function severityBadge(severity) {
-  if (severity === 'high') return 'badge-red';
-  if (severity === 'medium') return 'badge-amber';
-  if (severity === 'low') return 'badge-blue';
+function severityBadge(s) {
+  if (s === 'high') return 'badge-red';
+  if (s === 'medium') return 'badge-amber';
+  if (s === 'low') return 'badge-blue';
   return 'badge-gray';
 }
 
 const styles = {
-  iconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
